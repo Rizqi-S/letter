@@ -100,7 +100,7 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
           }}
           className="mb-3 min-h-[44px] rounded-full border-2 border-[#A77B91] bg-[#FFFDFB]/95 px-6 py-2 text-sm font-semibold text-[#4A3340] shadow-md transition hover:bg-[#FFE4EC] active:scale-[0.98]"
         >
-          Tap to begin â™¡
+          Tap to begin
         </button>
       )}
 
