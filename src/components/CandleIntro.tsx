@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { DoodleSparkle } from './ScrapbookDecor'
-import { playCandleBlow, playCandleReignite } from '../utils/audioExperience'
+import { playCandleBlow, playCandleReignite, unlockAudio } from '../utils/audioExperience'
 
 type GagPhase = 'idle' | 'aim' | 'blow' | 'angry' | 'reignite' | 'settled'
 
@@ -39,8 +39,11 @@ interface CandleIntroProps {
 export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
   const [roundIndex, setRoundIndex] = useState(0)
   const [phase, setPhase] = useState<GagPhase>('idle')
+  const [started, setStarted] = useState(false)
 
   useEffect(() => {
+    if (!started) return
+
     if (phase === 'settled') {
       const doneTimer = window.setTimeout(() => {
         onComplete()
@@ -72,7 +75,7 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
     }, durations[phase])
 
     return () => window.clearTimeout(timer)
-  }, [phase, roundIndex, onComplete])
+  }, [phase, roundIndex, onComplete, started])
 
   useEffect(() => {
     if (phase === 'blow') playCandleBlow()
@@ -88,6 +91,19 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
 
   return (
     <section className="relative z-10 flex min-h-[85dvh] w-full max-w-[460px] flex-col items-center justify-center px-4 py-8">
+      {!started && (
+        <button
+          type="button"
+          onClick={() => {
+            unlockAudio()
+            setStarted(true)
+          }}
+          className="mb-3 min-h-[44px] rounded-full border-2 border-[#A77B91] bg-[#FFFDFB]/95 px-6 py-2 text-sm font-semibold text-[#4A3340] shadow-md transition hover:bg-[#FFE4EC] active:scale-[0.98]"
+        >
+          Tap to begin â™¡
+        </button>
+      )}
+
       {/* Candles directly on shelf without scrapbook/border box */}
       <div className="relative w-full px-3 pt-4 pb-4">
         {/* Speech Bubbles Area */}

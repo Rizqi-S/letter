@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { DoodleHeart, DoodleRibbon, DoodleSparkle } from './ScrapbookDecor'
-import { playBoxImpact, playBoxOpen } from '../utils/audioExperience'
+import { playBoxFall, playBoxImpact, playBoxOpen } from '../utils/audioExperience'
 
 interface GiftBoxStageProps {
   onOpened: () => void
@@ -15,6 +15,7 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
   const rafRef = useRef<number>(0)
   const openTimerRef = useRef<number | null>(null)
   const impactPlayedRef = useRef(false)
+  const fallSoundPlayedRef = useRef(false)
 
   useEffect(() => {
     return () => {
@@ -25,6 +26,11 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
   }, [])
 
   useEffect(() => {
+    if (!fallSoundPlayedRef.current) {
+      fallSoundPlayedRef.current = true
+      playBoxFall()
+    }
+
     let y = -240
     let vy = 0
     const gravity = 0.85

@@ -14,6 +14,7 @@ import { MusicBoxStage } from './components/MusicBoxStage'
 import { MusicPlayerBar } from './components/MusicPlayerBar'
 import { FloatingScrapbookBackdrop } from './components/ScrapbookDecor'
 import { useSpotifyPlayer } from './hooks/useSpotifyPlayer'
+import { MENU_TRACK_INDEX } from './data/tracks'
 import { installAudioUnlock } from './utils/audioExperience'
 import { getBirthdayPhase, resolveCurrentTimeOffsetMs } from './utils/jakartaTime'
 import { trackVisitorOnce } from './utils/visitorTracker'
@@ -82,8 +83,9 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
 
   const handleTapMusicBox = useCallback(() => {
     setMusicActivated(true)
-    spotify.startMusicFromTap(2)
-  }, [spotify])
+    // Start menu music directly from the user's tap to preserve autoplay permission.
+    spotify.startMusicFromTap(MENU_TRACK_INDEX)
+  }, [spotify.startMusicFromTap])
 
   const handleMusicBoxDone = useCallback(() => {
     setStage('main_menu')
@@ -97,7 +99,7 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
       // Track assignment per segment:
       // ch1 (A Letter for You) -> 0 (Shape of My Heart)
       // ch2 (Little Moments) -> 1 (Photograph)
-      // ch3 (Our Little Story) -> 2 (Beautiful In White)
+      // ch3 (Our Little Story) -> 2 (Journey)
       // ch4 (One Last Thing) -> 3 (words i can never say to u)
       if (chapter === 'ch1') spotify.selectTrack(0, shouldResume)
       else if (chapter === 'ch2') spotify.selectTrack(1, shouldResume)
@@ -118,10 +120,12 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
         setAchievementUnlocked(true)
         setShowAchievementPopup(true)
       }
+      // Restore the dedicated menu soundtrack when returning from a chapter.
+      spotify.selectTrack(MENU_TRACK_INDEX, spotify.isPlaying)
       setStage('main_menu')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
-    [achievementUnlocked, completedChapters],
+    [achievementUnlocked, completedChapters, spotify.selectTrack, spotify.isPlaying],
   )
 
   const handleFinishChapterFour = useCallback(() => {

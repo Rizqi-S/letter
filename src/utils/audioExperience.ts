@@ -34,6 +34,13 @@ function getAudioContext(): AudioContext | null {
   return sharedContext
 }
 
+export function unlockAudio(): void {
+  const context = getAudioContext()
+  if (context?.state === 'suspended') {
+    void context.resume().catch(() => undefined)
+  }
+}
+
 function runEffect(effect: AudioEffect): void {
   const context = getAudioContext()
   const destination = sharedMaster
@@ -163,8 +170,8 @@ export function playCandleBlow(): void {
   runEffect((context, destination) => {
     playNoise(context, destination, {
       duration: 0.42,
-      peak: 0.105,
-      highpass: 380,
+      peak: 0.17,
+      highpass: 300,
       lowpass: 1900,
       attack: 0.055,
     })
@@ -187,12 +194,33 @@ export function playCandleReignite(): void {
   })
 }
 
+/** A gentle airy whoosh that follows the gift box during its fall. */
+export function playBoxFall(): void {
+  runEffect((context, destination) => {
+    playNoise(context, destination, {
+      duration: 0.56,
+      peak: 0.105,
+      highpass: 170,
+      lowpass: 1450,
+      attack: 0.09,
+    })
+    playNoise(context, destination, {
+      duration: 0.34,
+      peak: 0.035,
+      highpass: 650,
+      lowpass: 2300,
+      attack: 0.12,
+      delay: 0.08,
+    })
+  })
+}
+
 /** A soft low impact, synchronized with the box's first contact with the floor. */
 export function playBoxImpact(): void {
   runEffect((context, destination) => {
     playTone(context, destination, 142, {
       duration: 0.2,
-      peak: 0.115,
+      peak: 0.17,
       endFrequency: 68,
     })
     playNoise(context, destination, {

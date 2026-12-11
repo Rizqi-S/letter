@@ -6,6 +6,9 @@ import App from '../App'
  * Advances through all 3 candle gag rounds + final settle timeout (5 phases x 3 rounds + 1 settle = 16 timers).
  */
 function advanceCandleIntroAutoTransition() {
+  const beginButton = screen.queryByRole('button', { name: /Tap to begin/i })
+  if (beginButton) fireEvent.click(beginButton)
+
   for (let i = 0; i < 16; i++) {
     act(() => {
       vi.advanceTimersToNextTimer()
@@ -84,6 +87,10 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
     expect(screen.queryByText(/Scrapbook Progress/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Play music/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
+      'title',
+      expect.stringContaining('Menu Music'),
+    )
 
     // Chapter 01 -> Shape of My Heart; Back at top-left completes it
     fireEvent.click(screen.getByRole('button', { name: /01.*A Letter for You/i }))
@@ -95,6 +102,10 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
     expect(screen.getByText('Happy birthday, Cyell.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Finish Reading/i })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Back to Menu/i }))
+    expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
+      'title',
+      expect.stringContaining('Menu Music'),
+    )
 
     // Still hidden until all 3 done
     expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
@@ -116,11 +127,11 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
 
     expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
 
-    // Chapter 03 -> Beautiful In White; Back at top-left completes all 3 -> Achievement Unlocked!
+    // Chapter 03 -> Journey; Back at top-left completes all 3 -> Achievement Unlocked!
     fireEvent.click(screen.getByRole('button', { name: /03.*Our Little Story/i }))
     expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
       'title',
-      expect.stringContaining('Beautiful In White'),
+      expect.stringContaining('Journey'),
     )
     fireEvent.click(screen.getByRole('button', { name: /1\. December 2025/i }))
     expect(screen.getByText('First connected through Discord.')).toBeInTheDocument()

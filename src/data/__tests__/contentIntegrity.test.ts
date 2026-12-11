@@ -16,12 +16,14 @@ describe('Supplied personal content integrity', () => {
     }
   })
 
-  it('preserves all 4 supplied Spotify embed track URLs', () => {
-    expect(SPOTIFY_TRACKS).toHaveLength(4)
+  it('preserves all 4 chapter tracks and the dedicated menu Spotify track', () => {
+    expect(SPOTIFY_TRACKS).toHaveLength(5)
     expect(SPOTIFY_TRACKS[0].embedUrl).toContain('35o9a4iAfLl5jRmqMX9c1D')
     expect(SPOTIFY_TRACKS[1].embedUrl).toContain('1HNkqx9Ahdgi1Ixy2xkKkL')
-    expect(SPOTIFY_TRACKS[2].embedUrl).toContain('43wROOsAEK0F3Fu46Vjn7W')
+    expect(SPOTIFY_TRACKS[2].embedUrl).toContain('5qgf03WNjVRNZOCMvfvbCs')
     expect(SPOTIFY_TRACKS[3].embedUrl).toContain('35MvhJkyuiL0AuzvCK3O8M')
+    expect(SPOTIFY_TRACKS[4].embedUrl).toContain('0VVD95cRAppHSOGPYrfIG2')
+    expect(SPOTIFY_TRACKS[4].chapterHint).toBe('Main Menu')
   })
 
   it('preserves exact birthday letter opening and closing', () => {
