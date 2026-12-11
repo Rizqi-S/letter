@@ -57,7 +57,8 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
     render(<App initialTimeOffsetMs={0} />)
 
     // Stage 1: Candle Intro auto-advances directly to Falling Gift Box on 11 Dec
-    expect(screen.getByText(/somebody’s candles are fighting/i)).toBeInTheDocument()
+    expect(screen.getByLabelText('Left cute candle')).toBeInTheDocument()
+    expect(screen.queryByText(/somebody’s candles are fighting/i)).not.toBeInTheDocument()
     advanceCandleIntroAutoTransition()
 
     // Stage 2: Gift Box (no bottom "Tap the box to unwrap" pill button)
@@ -68,7 +69,8 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
       vi.advanceTimersByTime(950)
     })
 
-    // Stage 3: Music Box (no bottom "Play & Enter Cyell's World" button)
+    // Stage 3: Music Box (no "Inside the box..." text and no bottom "Play & Enter Cyell's World" button)
+    expect(screen.queryByText(/Inside the box/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Play & Enter Cyell/i)).not.toBeInTheDocument()
     const musicBoxBtn = screen.getByRole('button', { name: /Wind and play the music box/i })
     fireEvent.click(musicBoxBtn)
@@ -76,8 +78,9 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
       vi.advanceTimersByTime(950)
     })
 
-    // Stage 4: Main Menu -> no Scrapbook Progress, Chapter 04 completely invisible until 3 chapters done
+    // Stage 4: Main Menu -> no "A Little World for Cyell", no Scrapbook Progress, Chapter 04 invisible
     expect(screen.getByText('Choose a Chapter')).toBeInTheDocument()
+    expect(screen.queryByText(/A Little World for Cyell/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Scrapbook Progress/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Play music/i })).toBeInTheDocument()
@@ -143,7 +146,7 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
     // Final Ending + Replay
     expect(screen.getByText('Until the next little adventure...')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Replay/i }))
-    expect(screen.getByText(/somebody’s candles are fighting/i)).toBeInTheDocument()
+    expect(screen.getByLabelText('Left cute candle')).toBeInTheDocument()
   })
 
   it('shows late-birthday experience after 11 December 2026 WIB', () => {

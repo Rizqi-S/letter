@@ -127,10 +127,10 @@ export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({ onBack }) 
                   <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#FFF5F5] to-[#FFE4EC] p-3 text-center">
                     <ImageOff className="mb-2 h-6 w-6 text-[#A77B91]" aria-hidden="true" />
                     <p className="text-[11px] font-semibold text-[#5D4150]">
-                      Photo URL blocked (403)
+                      Photo unavailable
                     </p>
                     <p className="mt-1 text-[10px] leading-tight text-[#8C6A7B]">
-                      Needs public direct hosting
+                      Could not load image
                     </p>
                   </div>
                 )}
@@ -153,21 +153,19 @@ export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({ onBack }) 
         })}
       </div>
 
-      {/* Honest Hosting Note when Google Photos URLs fail directly */}
+      {/* Honest Fallback Notice if an image URL fails to load */}
       {hasAnyError && (
         <div
           role="note"
           className="mt-7 rounded-2xl border border-[#F8C8D8] bg-[#FFFDFB]/90 p-4 text-xs leading-relaxed text-[#5D4150] shadow-xs"
         >
           <p className="font-semibold text-[#4A3340]">
-            Google Photos Direct Link Notice
+            Some photos could not be loaded right now
           </p>
           <p className="mt-1">
-            All 12 supplied <code className="rounded bg-[#FFE4EC] px-1">photos.fife.usercontent.google.com</code> URLs
-            currently return HTTP 403 Forbidden outside an authenticated Google Photos session. To
-            display Cyell’s photos publicly for any visitor, host them on a public image host or
-            place local copies in <code className="rounded bg-[#FFE4EC] px-1">public/photos/</code> and
-            update <code className="rounded bg-[#FFE4EC] px-1">src/data/photos.ts</code>.
+            Check your internet connection or verify that the image links in{' '}
+            <code className="rounded bg-[#FFE4EC] px-1">src/data/photos.ts</code> are still
+            accessible.
           </p>
         </div>
       )}
@@ -225,8 +223,8 @@ export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({ onBack }) 
                     Polaroid {activePhoto.label}
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#735465]">
-                    This Google Photos URL returned HTTP 403 Forbidden when accessed directly. Swap
-                    with a public direct image URL or local file to display the photo here.
+                    This photo could not be loaded right now. Check your connection or update its
+                    URL in <code className="rounded bg-[#FFE4EC] px-1">src/data/photos.ts</code>.
                   </p>
                 </div>
               )}

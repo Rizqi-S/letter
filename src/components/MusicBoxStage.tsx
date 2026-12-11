@@ -41,9 +41,6 @@ export const MusicBoxStage: React.FC<MusicBoxStageProps> = ({
         <DoodleSparkle className="animate-sparkle absolute top-5 left-5 h-5 w-5" />
         <DoodleHeart className="animate-float-slow absolute top-5 right-5 h-5 w-5" />
 
-        <p className="font-hand text-xl font-semibold text-[#A77B91]">
-          Inside the box... ♪
-        </p>
         <h1 className="font-serif-title mt-1 text-2xl font-semibold text-[#4A3340] sm:text-3xl">
           A Little Music Box
         </h1>

@@ -21,14 +21,9 @@ You can preview any Asia/Jakarta (`WIB`) date branch locally using `?date=`:
 - Birthday (`11 Dec 2026`): `http://localhost:5173/?date=2026-12-11T10:00:00%2B07:00`
 - Belated (`12 Dec 2026+`): `http://localhost:5173/?date=2026-12-12T10:00:00%2B07:00`
 
-## Updating Photos Before Deploying
+## Photos
 
-Direct requests to `photos.fife.usercontent.google.com/pw/...` return `HTTP 403 Forbidden` without an authenticated Google Photos session.
-
-Before deploying publicly on Vercel:
-1. Compress your 12 photos (`.jpg` or `.webp`) and place them in `public/photos/` (for example `01.jpg` through `12.jpg`), or upload them to a public image host.
-2. Update the `url` fields in `src/data/photos.ts` to `/photos/01.jpg` ... `/photos/12.jpg` (or your public image URLs).
-3. Keep the GitHub repository **private** if storing personal photos inside `public/photos/`.
+`src/data/photos.ts` holds the 12 Polaroid image URLs (`lh3.googleusercontent.com/pw/...`). If you ever prefer bundling local copies instead, place `.jpg`/`.webp` files in `public/photos/` and update the `url` entries in `src/data/photos.ts` (keep the GitHub repo private if storing personal photos inside it).
 
 ## Deploying to Vercel
 

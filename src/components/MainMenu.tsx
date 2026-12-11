@@ -2,9 +2,7 @@ import React from 'react'
 import { Check, Sparkles } from 'lucide-react'
 import {
   DoodleFlower,
-  DoodleHeart,
   DoodleRibbon,
-  DoodleSparkle,
   WashiTape,
 } from './ScrapbookDecor'
 
@@ -74,15 +72,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     <section className="relative z-10 w-full max-w-[500px] px-4 pt-6 pb-16">
       {/* Scrapbook Cover Header */}
       <header className="animate-stagger-in mb-7 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#F8C8D8] bg-[#FFFDFB]/90 px-4 py-1 shadow-xs">
-          <DoodleHeart className="h-4 w-4" />
-          <span className="font-hand text-lg font-semibold text-[#A77B91]">
-            A Little World for Cyell
-          </span>
-          <DoodleSparkle className="h-4 w-4" />
-        </div>
-
-        <h1 className="font-serif-title mt-3 text-3xl font-semibold text-[#4A3340] sm:text-4xl">
+        <h1 className="font-serif-title text-3xl font-semibold text-[#4A3340] sm:text-4xl">
           Choose a Chapter
         </h1>
       </header>

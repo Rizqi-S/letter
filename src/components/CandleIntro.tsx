@@ -82,20 +82,6 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
 
   return (
     <section className="relative z-10 flex min-h-[85dvh] w-full max-w-[460px] flex-col items-center justify-center px-4 py-8">
-      <div className="mb-8 text-center">
-        <span className="font-hand inline-block rounded-full border border-[#F8C8D8] bg-[#FFF5F5]/90 px-4 py-1 text-lg font-semibold text-[#A77B91] shadow-xs">
-          A Little World for Cyell
-        </span>
-        <h1 className="font-serif-title mt-3 text-2xl font-semibold text-[#4A3340] sm:text-3xl">
-          Wait... somebody’s candles are fighting!
-        </h1>
-        <p className="mt-1 text-xs text-[#735465] sm:text-sm">
-          {phase === 'settled'
-            ? 'Okay, peace has been restored ✨'
-            : 'Watch these two little candles on the shelf...'}
-        </p>
-      </div>
-
       {/* Candles directly on shelf without scrapbook/border box */}
       <div className="relative w-full px-3 pt-4 pb-4">
         {/* Speech Bubbles Area */}

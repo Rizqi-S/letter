@@ -191,10 +191,7 @@ export function ChapterHeader({
       </div>
 
       <div className="text-center">
-        <p className="font-hand text-lg font-semibold tracking-wide text-[#A77B91]">
-          Chapter {chapterNumber}
-        </p>
-        <h1 className="font-serif-title mt-0.5 text-2xl font-semibold text-[#4A3340] sm:text-3xl">
+        <h1 className="font-serif-title text-2xl font-semibold text-[#4A3340] sm:text-3xl">
           {title}
         </h1>
         {subtitle && (

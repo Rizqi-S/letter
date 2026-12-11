@@ -12,7 +12,7 @@ describe('Supplied personal content integrity', () => {
   it('preserves all 12 supplied Google Photos URLs', () => {
     expect(GALLERY_PHOTOS).toHaveLength(12)
     for (const photo of GALLERY_PHOTOS) {
-      expect(photo.url).toMatch(/^https:\/\/photos\.fife\.usercontent\.google\.com\/pw\//)
+      expect(photo.url).toMatch(/^https:\/\/lh3\.googleusercontent\.com\/pw\//)
     }
   })
 
