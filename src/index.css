@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+:root {
+  --color-cream: #FFF5F5;
+  --color-soft-pink: #FFE4EC;
+  --color-baby-pink: #F8C8D8;
+  --color-peach: #F5DCCB;
+  --color-lavender: #DCCDEB;
+  --color-muted-rose: #A77B91;
+  --color-ink: #4A3340;
+  --color-ink-soft: #735465;
+  --color-paper: #FFFDFB;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+.font-hand {
+  font-family: 'Caveat', 'Comic Sans MS', cursive;
+}
+
+.font-serif-title {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-serif-letter {
+  font-family: 'Lora', Georgia, serif;
+}
+
+.font-sans-ui {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Soft pastel scrapbook canvas background */
+.scrapbook-canvas {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(248, 200, 216, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(220, 205, 235, 0.42) 0%, transparent 44%),
+    radial-gradient(circle at 22% 82%, rgba(245, 220, 203, 0.48) 0%, transparent 48%),
+    radial-gradient(circle at 86% 85%, rgba(255, 228, 236, 0.65) 0%, transparent 46%),
+    linear-gradient(165deg, #FFF5F5 0%, #FFE4EC 52%, #FFF5F5 100%);
+}
+
+/* Subtle paper grain overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Cream stationery paper for letters */
+.letter-paper {
+  background:
+    radial-gradient(circle at top right, rgba(255, 228, 236, 0.38), transparent 46%),
+    linear-gradient(180deg, #FFFDFB 0%, #FFF8F9 100%);
+  box-shadow:
+    inset 0 0 0 8px rgba(255, 245, 245, 0.72),
+    0 14px 36px -12px rgba(167, 123, 145, 0.28),
+    0 2px 8px rgba(167, 123, 145, 0.12);
+}
+
+/* Soft scrapbook paper card shadow */
+.scrapbook-shadow {
+  box-shadow:
+    0 12px 28px -10px rgba(167, 123, 145, 0.25),
+    0 3px 8px -2px rgba(167, 123, 145, 0.12);
+}
+
+.polaroid-shadow {
+  box-shadow:
+    0 12px 24px -8px rgba(115, 84, 101, 0.24),
+    0 2px 6px rgba(115, 84, 101, 0.1);
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@keyframes floatGentleReverse {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(7px) rotate(-2.5deg);
+  }
+}
+
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg) translateY(0);
+  }
+  25% {
+    transform: scale(1.06, 0.96) rotate(2deg) translateY(-1px);
+  }
+  50% {
+    transform: scale(0.95, 1.07) rotate(-1deg) translateY(-1.5px);
+  }
+  75% {
+    transform: scale(1.03, 0.98) rotate(1.5deg) translateY(0);
+  }
+}
+
+@keyframes windGust {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-88px) scale(1.25);
+  }
+}
+
+@keyframes smokePuff {
+  0% {
+    opacity: 0.85;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.4);
+  }
+}
+
+@keyframes wobbleBox {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-4deg) scale(1.02, 0.98);
+  }
+  40% {
+    transform: rotate(3.5deg) scale(0.99, 1.01);
+  }
+  60% {
+    transform: rotate(-2.5deg) scale(1.01, 0.99);
+  }
+  80% {
+    transform: rotate(1.5deg) scale(1);
+  }
+}
+
+@keyframes spinVinyl {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes noteFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6) rotate(-8deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-56px) scale(1.1) rotate(10deg);
+  }
+}
+
+@keyframes staggerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes paperUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(15deg);
+  }
+}
+
+@keyframes heartGlow {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 14px rgba(248, 200, 216, 0.85));
+  }
+  50% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 28px rgba(248, 168, 198, 0.95));
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.88;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(38px, 108vh, 0) rotate(260deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatGentleReverse 6.5s ease-in-out infinite;
+}
+
+.animate-flame {
+  animation: flameFlicker 1.3s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-wind-gust {
+  animation: windGust 0.65s ease-out forwards;
+}
+
+.animate-smoke-puff {
+  animation: smokePuff 0.9s ease-out forwards;
+}
+
+.animate-wobble-box {
+  animation: wobbleBox 2.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-spin-vinyl {
+  animation: spinVinyl 4.2s linear infinite;
+}
+
+.animate-note-float {
+  animation: noteFloat 2.4s ease-out infinite;
+}
+
+.animate-stagger-in {
+  animation: staggerFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-paper-unfold {
+  animation: paperUnfold 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sparkle {
+  animation: sparkleTwinkle 2.2s ease-in-out infinite;
+}
+
+.animate-heart-glow {
+  animation: heartGlow 2.4s ease-in-out infinite;
+}
+
+.animate-petal-fall {
+  animation: petalFall linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-flame,
+  .animate-wobble-box,
+  .animate-spin-vinyl,
+  .animate-note-float,
+  .animate-sparkle,
+  .animate-heart-glow,
+  .animate-petal-fall {
+    animation: none !important;
+  }
+}
