@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { AchievementModal } from './components/AchievementModal'
 import { CandleIntro } from './components/CandleIntro'
@@ -15,6 +15,7 @@ import { MusicPlayerBar } from './components/MusicPlayerBar'
 import { FloatingScrapbookBackdrop } from './components/ScrapbookDecor'
 import { useSpotifyPlayer } from './hooks/useSpotifyPlayer'
 import { getBirthdayPhase, resolveCurrentTimeOffsetMs } from './utils/jakartaTime'
+import { trackVisitorOnce } from './utils/visitorTracker'
 
 export type AppStage =
   | 'candle_intro'
@@ -54,6 +55,10 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
   const [musicActivated, setMusicActivated] = useState(false)
 
   const spotify = useSpotifyPlayer()
+
+  useEffect(() => {
+    trackVisitorOnce()
+  }, [])
 
   const handleCandleComplete = useCallback(() => {
     const phase = getBirthdayPhase(Date.now() + timeOffsetMs)
