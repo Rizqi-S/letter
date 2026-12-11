@@ -14,6 +14,7 @@ import { MusicBoxStage } from './components/MusicBoxStage'
 import { MusicPlayerBar } from './components/MusicPlayerBar'
 import { FloatingScrapbookBackdrop } from './components/ScrapbookDecor'
 import { useSpotifyPlayer } from './hooks/useSpotifyPlayer'
+import { installAudioUnlock } from './utils/audioExperience'
 import { getBirthdayPhase, resolveCurrentTimeOffsetMs } from './utils/jakartaTime'
 import { trackVisitorOnce } from './utils/visitorTracker'
 
@@ -55,6 +56,8 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
   const [musicActivated, setMusicActivated] = useState(false)
 
   const spotify = useSpotifyPlayer()
+
+  useEffect(() => installAudioUnlock(), [])
 
   useEffect(() => {
     trackVisitorOnce()

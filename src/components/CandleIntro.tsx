@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { DoodleSparkle } from './ScrapbookDecor'
+import { playCandleBlow, playCandleReignite } from '../utils/audioExperience'
 
 type GagPhase = 'idle' | 'aim' | 'blow' | 'angry' | 'reignite' | 'settled'
 
@@ -72,6 +73,11 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
 
     return () => window.clearTimeout(timer)
   }, [phase, roundIndex, onComplete])
+
+  useEffect(() => {
+    if (phase === 'blow') playCandleBlow()
+    if (phase === 'reignite') playCandleReignite()
+  }, [phase, roundIndex])
 
   const currentRound = GAG_ROUNDS[roundIndex]
   const leftLit = phase === 'idle' || phase === 'aim' || phase === 'reignite' || phase === 'settled'

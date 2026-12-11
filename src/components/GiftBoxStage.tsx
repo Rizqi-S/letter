@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { DoodleHeart, DoodleRibbon, DoodleSparkle } from './ScrapbookDecor'
+import { playBoxImpact, playBoxOpen } from '../utils/audioExperience'
 
 interface GiftBoxStageProps {
   onOpened: () => void
@@ -13,6 +14,7 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
   const [scaleXY, setScaleXY] = useState<[number, number]>([0.96, 1.04])
   const rafRef = useRef<number>(0)
   const openTimerRef = useRef<number | null>(null)
+  const impactPlayedRef = useRef(false)
 
   useEffect(() => {
     return () => {
@@ -39,6 +41,10 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
 
       if (y >= 0) {
         y = 0
+        if (!impactPlayedRef.current) {
+          impactPlayedRef.current = true
+          playBoxImpact()
+        }
         if (Math.abs(vy) > 2.2) {
           const squash = Math.min(0.24, Math.abs(vy) * 0.015)
           setScaleXY([1 + squash, 1 - squash])
@@ -69,6 +75,7 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
 
   const handleTapBox = () => {
     if (phase === 'opening') return
+    playBoxOpen()
     setPhase('opening')
     openTimerRef.current = window.setTimeout(() => {
       onOpened()

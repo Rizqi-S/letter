@@ -59,7 +59,6 @@ export function useSpotifyPlayer(): SpotifyPlayerState {
   const playingByIndexRef = useRef<boolean[]>(SPOTIFY_TRACKS.map(() => false))
   const mountedRef = useRef(true)
   const confirmTimerRef = useRef<number | null>(null)
-  const handoffTimerRef = useRef<number | null>(null)
   const transitionAnimTimerRef = useRef<number | null>(null)
   const trackIndexRef = useRef(2)
   const wantsPlaybackRef = useRef(false)
@@ -81,10 +80,6 @@ export function useSpotifyPlayer(): SpotifyPlayerState {
     if (confirmTimerRef.current !== null) {
       window.clearTimeout(confirmTimerRef.current)
       confirmTimerRef.current = null
-    }
-    if (handoffTimerRef.current !== null) {
-      window.clearTimeout(handoffTimerRef.current)
-      handoffTimerRef.current = null
     }
     if (transitionAnimTimerRef.current !== null) {
       window.clearTimeout(transitionAnimTimerRef.current)
@@ -236,11 +231,18 @@ export function useSpotifyPlayer(): SpotifyPlayerState {
       const nextCtrl = controllersRef.current[clamped]
       const prevCtrl = controllersRef.current[prevIndex]
 
+      // Spotify embeds do not expose per-track gain controls, so a true
+      // crossfade is unavailable. Pause the old embed before starting the
+      // next one to prevent two songs from playing at full volume together.
+      if (prevCtrl && playingByIndexRef.current[prevIndex]) {
+        prevCtrl.pause()
+        playingByIndexRef.current[prevIndex] = false
+      }
+
       if (attemptPlay) {
         wantsPlaybackRef.current = true
         if (nextCtrl) {
-          // Start the preloaded target track synchronously in the user's tap,
-          // then pause the previous track slightly after for a smooth handoff.
+          // Keep play() in the same user gesture for browser autoplay policies.
           nextCtrl.play()
           scheduleManualHintCheck(clamped)
         } else {
@@ -249,15 +251,6 @@ export function useSpotifyPlayer(): SpotifyPlayerState {
       } else {
         setIsPlaying(playingByIndexRef.current[clamped])
       }
-
-      if (handoffTimerRef.current !== null) {
-        window.clearTimeout(handoffTimerRef.current)
-      }
-      handoffTimerRef.current = window.setTimeout(() => {
-        if (prevCtrl && playingByIndexRef.current[prevIndex]) {
-          prevCtrl.pause()
-        }
-      }, 240)
     },
     [scheduleManualHintCheck],
   )

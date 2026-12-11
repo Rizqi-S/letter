@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { DoodleHeart, DoodleSparkle, WashiTape } from './ScrapbookDecor'
+import { playMusicBoxActivate } from '../utils/audioExperience'
 
 interface MusicBoxStageProps {
   onTapMusicBox: () => void
@@ -23,6 +24,7 @@ export const MusicBoxStage: React.FC<MusicBoxStageProps> = ({
 
   const handleActivate = () => {
     if (activated) return
+    playMusicBoxActivate()
     onTapMusicBox()
     setActivated(true)
     timerRef.current = window.setTimeout(() => {
