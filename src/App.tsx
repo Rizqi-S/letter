@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import { AchievementModal } from './components/AchievementModal'
 import { CandleIntro } from './components/CandleIntro'
 import { ChapterFourFinal } from './components/ChapterFourFinal'
@@ -218,6 +219,7 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
         visible={showPlayerBar}
         fadingOut={stage === 'ending'}
       />
+      <Analytics />
     </div>
   )
 }
