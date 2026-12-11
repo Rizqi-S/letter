@@ -39,16 +39,14 @@ declare global {
 }
 
 export interface SpotifyPlayerState {
-  containerRef: React.RefObject<HTMLDivElement | null>
+  setSlotRef: (index: number) => (el: HTMLDivElement | null) => void
   currentTrack: SpotifyTrack
   trackIndex: number
-  isReady: boolean
   isPlaying: boolean
-  hasConfirmedPlayback: boolean
+  isTransitioning: boolean
   needsManualTap: boolean
   embedFallback: boolean
-  isDrawerOpen: boolean
-  setIsDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>
+  dismissManualTap: () => void
   startMusicFromTap: (index?: number) => void
   selectTrack: (index: number, attemptPlay?: boolean) => void
   togglePlay: () => void
@@ -56,103 +54,122 @@ export interface SpotifyPlayerState {
 }
 
 export function useSpotifyPlayer(): SpotifyPlayerState {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  const controllerRef = useRef<SpotifyEmbedController | null>(null)
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([])
+  const controllersRef = useRef<(SpotifyEmbedController | null)[]>([])
+  const playingByIndexRef = useRef<boolean[]>(SPOTIFY_TRACKS.map(() => false))
   const mountedRef = useRef(true)
   const confirmTimerRef = useRef<number | null>(null)
-  const isPlayingRef = useRef(false)
-  const trackIndexRef = useRef(0)
+  const handoffTimerRef = useRef<number | null>(null)
+  const transitionAnimTimerRef = useRef<number | null>(null)
+  const trackIndexRef = useRef(2)
   const wantsPlaybackRef = useRef(false)
 
-  const [trackIndex, setTrackIndex] = useState(0)
-  const [isReady, setIsReady] = useState(false)
+  const [trackIndex, setTrackIndex] = useState(2)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [hasConfirmedPlayback, setHasConfirmedPlayback] = useState(false)
+  const [isTransitioning, setIsTransitioning] = useState(false)
   const [needsManualTap, setNeedsManualTap] = useState(false)
   const [embedFallback, setEmbedFallback] = useState(false)
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
 
-  const clearConfirmTimer = useCallback(() => {
+  const setSlotRef = useCallback(
+    (index: number) => (el: HTMLDivElement | null) => {
+      slotRefs.current[index] = el
+    },
+    [],
+  )
+
+  const clearTimers = useCallback(() => {
     if (confirmTimerRef.current !== null) {
       window.clearTimeout(confirmTimerRef.current)
       confirmTimerRef.current = null
     }
+    if (handoffTimerRef.current !== null) {
+      window.clearTimeout(handoffTimerRef.current)
+      handoffTimerRef.current = null
+    }
+    if (transitionAnimTimerRef.current !== null) {
+      window.clearTimeout(transitionAnimTimerRef.current)
+      transitionAnimTimerRef.current = null
+    }
   }, [])
 
-  const scheduleManualHintCheck = useCallback(() => {
-    clearConfirmTimer()
+  const scheduleManualHintCheck = useCallback((expectedIndex: number) => {
+    if (confirmTimerRef.current !== null) {
+      window.clearTimeout(confirmTimerRef.current)
+    }
     confirmTimerRef.current = window.setTimeout(() => {
       if (!mountedRef.current) return
-      if (!isPlayingRef.current) {
+      if (!playingByIndexRef.current[expectedIndex] && wantsPlaybackRef.current) {
         setNeedsManualTap(true)
-        setIsDrawerOpen(true)
       }
-    }, 1400)
-  }, [clearConfirmTimer])
+    }, 1500)
+  }, [])
 
   useEffect(() => {
     mountedRef.current = true
-    const targetEl = containerRef.current
-    if (!targetEl) return
 
-    const initController = (IFrameAPI: SpotifyIFrameAPI) => {
-      if (!mountedRef.current || !containerRef.current || controllerRef.current) return
-      try {
-        IFrameAPI.createController(
-          containerRef.current,
-          {
-            uri: SPOTIFY_TRACKS[trackIndexRef.current].spotifyUri,
-            width: '100%',
-            height: 80,
-            theme: '0',
-          },
-          (controller) => {
-            if (!mountedRef.current) {
-              controller.destroy()
-              return
-            }
-            controllerRef.current = controller
+    const initControllers = (IFrameAPI: SpotifyIFrameAPI) => {
+      SPOTIFY_TRACKS.forEach((track, idx) => {
+        const el = slotRefs.current[idx]
+        if (!mountedRef.current || !el || controllersRef.current[idx]) return
 
-            controller.addListener('ready', () => {
-              if (!mountedRef.current) return
-              setIsReady(true)
-            })
-
-            controller.addListener('playback_started', () => {
-              if (!mountedRef.current) return
-              isPlayingRef.current = true
-              setIsPlaying(true)
-              setHasConfirmedPlayback(true)
-              setNeedsManualTap(false)
-              clearConfirmTimer()
-            })
-
-            controller.addListener('playback_update', (e) => {
-              if (!mountedRef.current) return
-              const paused = e?.data?.isPaused ?? true
-              isPlayingRef.current = !paused
-              setIsPlaying(!paused)
-              if (!paused) {
-                setHasConfirmedPlayback(true)
-                setNeedsManualTap(false)
-                clearConfirmTimer()
+        try {
+          IFrameAPI.createController(
+            el,
+            {
+              uri: track.spotifyUri,
+              width: '100%',
+              height: 152,
+              theme: '0',
+            },
+            (controller) => {
+              if (!mountedRef.current) {
+                controller.destroy()
+                return
               }
-            })
+              controllersRef.current[idx] = controller
 
-            setIsReady(true)
-          },
-        )
-      } catch {
-        setEmbedFallback(true)
-      }
+              controller.addListener('playback_started', () => {
+                if (!mountedRef.current) return
+                playingByIndexRef.current[idx] = true
+                if (idx === trackIndexRef.current) {
+                  setIsPlaying(true)
+                  setNeedsManualTap(false)
+                  if (confirmTimerRef.current !== null) {
+                    window.clearTimeout(confirmTimerRef.current)
+                    confirmTimerRef.current = null
+                  }
+                }
+              })
+
+              controller.addListener('playback_update', (e) => {
+                if (!mountedRef.current) return
+                const paused = e?.data?.isPaused ?? true
+                playingByIndexRef.current[idx] = !paused
+                if (idx === trackIndexRef.current) {
+                  setIsPlaying(!paused)
+                  if (!paused) {
+                    setNeedsManualTap(false)
+                    if (confirmTimerRef.current !== null) {
+                      window.clearTimeout(confirmTimerRef.current)
+                      confirmTimerRef.current = null
+                    }
+                  }
+                }
+              })
+            },
+          )
+        } catch {
+          setEmbedFallback(true)
+        }
+      })
     }
 
     if (window.__spotifyIframeApi) {
-      initController(window.__spotifyIframeApi)
+      initControllers(window.__spotifyIframeApi)
     } else {
       window.onSpotifyIframeApiReady = (IFrameAPI) => {
         window.__spotifyIframeApi = IFrameAPI
-        initController(IFrameAPI)
+        initControllers(IFrameAPI)
       }
 
       const existing = document.querySelector<HTMLScriptElement>(
@@ -165,7 +182,6 @@ export function useSpotifyPlayer(): SpotifyPlayerState {
         script.onerror = () => {
           if (mountedRef.current) {
             setEmbedFallback(true)
-            setIsDrawerOpen(true)
           }
         }
         document.body.appendChild(script)
@@ -174,103 +190,139 @@ export function useSpotifyPlayer(): SpotifyPlayerState {
 
     return () => {
       mountedRef.current = false
-      clearConfirmTimer()
-      if (controllerRef.current) {
+      clearTimers()
+      controllersRef.current.forEach((ctrl) => {
+        if (!ctrl) return
         try {
-          controllerRef.current.destroy()
+          ctrl.destroy()
         } catch {
-          // ignore cleanup failure
+          // ignore cleanup errors
         }
-        controllerRef.current = null
-      }
+      })
+      controllersRef.current = []
     }
-  }, [clearConfirmTimer])
+  }, [clearTimers])
 
   const selectTrack = useCallback(
     (index: number, attemptPlay = false) => {
       const clamped = Math.max(0, Math.min(SPOTIFY_TRACKS.length - 1, index))
-      const changed = clamped !== trackIndexRef.current
-      trackIndexRef.current = clamped
-      setTrackIndex(clamped)
-
-      const ctrl = controllerRef.current
-      if (!ctrl) {
-        if (attemptPlay && wantsPlaybackRef.current) setIsDrawerOpen(true)
+      const prevIndex = trackIndexRef.current
+      if (clamped === prevIndex) {
+        if (attemptPlay && !playingByIndexRef.current[clamped]) {
+          wantsPlaybackRef.current = true
+          const ctrl = controllersRef.current[clamped]
+          if (ctrl) {
+            ctrl.play()
+            scheduleManualHintCheck(clamped)
+          } else {
+            setNeedsManualTap(true)
+          }
+        }
         return
       }
 
-      if (changed) {
-        ctrl.loadUri(SPOTIFY_TRACKS[clamped].spotifyUri)
+      trackIndexRef.current = clamped
+      setTrackIndex(clamped)
+      setNeedsManualTap(false)
+      setIsTransitioning(true)
+
+      if (transitionAnimTimerRef.current !== null) {
+        window.clearTimeout(transitionAnimTimerRef.current)
       }
+      transitionAnimTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setIsTransitioning(false)
+      }, 480)
+
+      const nextCtrl = controllersRef.current[clamped]
+      const prevCtrl = controllersRef.current[prevIndex]
+
       if (attemptPlay) {
         wantsPlaybackRef.current = true
-        ctrl.play()
-        scheduleManualHintCheck()
+        if (nextCtrl) {
+          // Start the preloaded target track synchronously in the user's tap,
+          // then pause the previous track slightly after for a smooth handoff.
+          nextCtrl.play()
+          scheduleManualHintCheck(clamped)
+        } else {
+          setNeedsManualTap(true)
+        }
+      } else {
+        setIsPlaying(playingByIndexRef.current[clamped])
       }
+
+      if (handoffTimerRef.current !== null) {
+        window.clearTimeout(handoffTimerRef.current)
+      }
+      handoffTimerRef.current = window.setTimeout(() => {
+        if (prevCtrl && playingByIndexRef.current[prevIndex]) {
+          prevCtrl.pause()
+        }
+      }, 240)
     },
     [scheduleManualHintCheck],
   )
 
   const startMusicFromTap = useCallback(
-    (index = 0) => {
+    (index = 2) => {
       wantsPlaybackRef.current = true
       const clamped = Math.max(0, Math.min(SPOTIFY_TRACKS.length - 1, index))
-      const changed = clamped !== trackIndexRef.current
       trackIndexRef.current = clamped
       setTrackIndex(clamped)
 
-      const ctrl = controllerRef.current
+      const ctrl = controllersRef.current[clamped]
       if (ctrl) {
-        if (changed) {
-          ctrl.loadUri(SPOTIFY_TRACKS[clamped].spotifyUri)
-        }
         ctrl.play()
-        scheduleManualHintCheck()
+        scheduleManualHintCheck(clamped)
       } else {
         setNeedsManualTap(true)
-        setIsDrawerOpen(true)
       }
     },
     [scheduleManualHintCheck],
   )
 
   const togglePlay = useCallback(() => {
-    const ctrl = controllerRef.current
+    const idx = trackIndexRef.current
+    const ctrl = controllersRef.current[idx]
     if (!ctrl) {
-      setIsDrawerOpen((prev) => !prev)
+      setNeedsManualTap((prev) => !prev)
       return
     }
-    if (isPlayingRef.current) {
+    if (playingByIndexRef.current[idx]) {
       wantsPlaybackRef.current = false
       ctrl.pause()
-      clearConfirmTimer()
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current)
+      }
     } else {
       wantsPlaybackRef.current = true
       ctrl.play()
-      scheduleManualHintCheck()
+      scheduleManualHintCheck(idx)
     }
-  }, [clearConfirmTimer, scheduleManualHintCheck])
+  }, [scheduleManualHintCheck])
 
   const pauseForEnding = useCallback(() => {
     wantsPlaybackRef.current = false
-    clearConfirmTimer()
-    const ctrl = controllerRef.current
-    if (ctrl && isPlayingRef.current) {
-      ctrl.pause()
-    }
-  }, [clearConfirmTimer])
+    clearTimers()
+    controllersRef.current.forEach((ctrl, idx) => {
+      if (ctrl && playingByIndexRef.current[idx]) {
+        ctrl.pause()
+      }
+    })
+  }, [clearTimers])
+
+  const dismissManualTap = useCallback(() => {
+    setNeedsManualTap(false)
+  }, [])
 
   return {
-    containerRef,
+    setSlotRef,
     currentTrack: SPOTIFY_TRACKS[trackIndex],
     trackIndex,
-    isReady,
     isPlaying,
-    hasConfirmedPlayback,
+    isTransitioning,
     needsManualTap,
     embedFallback,
-    isDrawerOpen,
-    setIsDrawerOpen,
+    dismissManualTap,
     startMusicFromTap,
     selectTrack,
     togglePlay,

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Check, Lock, Sparkles } from 'lucide-react'
+import { Check, Sparkles } from 'lucide-react'
 import {
   DoodleFlower,
   DoodleHeart,
@@ -70,12 +70,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onOpenChapter,
   onOpenEnding,
 }) => {
-  const completedCount = (['ch1', 'ch2', 'ch3'] as MainChapterId[]).filter(
-    (id) => completedChapters[id],
-  ).length
-
   return (
-    <section className="relative z-10 w-full max-w-[500px] px-4 pt-6 pb-32">
+    <section className="relative z-10 w-full max-w-[500px] px-4 pt-6 pb-16">
       {/* Scrapbook Cover Header */}
       <header className="animate-stagger-in mb-7 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#F8C8D8] bg-[#FFFDFB]/90 px-4 py-1 shadow-xs">
@@ -89,17 +85,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <h1 className="font-serif-title mt-3 text-3xl font-semibold text-[#4A3340] sm:text-4xl">
           Choose a Chapter
         </h1>
-        <p className="mt-1.5 text-xs text-[#735465] sm:text-sm">
-          Explore all three chapters to unlock the hidden final note.
-        </p>
-
-        {/* Progress Pill */}
-        <div className="mt-4 inline-flex items-center gap-2.5 rounded-full border border-[#DCCDEB] bg-[#FFF5F5]/95 px-4 py-1.5 text-xs font-semibold text-[#5D4150] shadow-xs">
-          <span>Scrapbook Progress</span>
-          <span className="rounded-full bg-[#FFE4EC] px-2.5 py-0.5 text-[#A77B91]">
-            {completedCount} / 3
-          </span>
-        </div>
       </header>
 
       {/* Staggered Three Main Chapter Cards */}
@@ -159,12 +144,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           )
         })}
 
-        {/* Chapter 04 Card (Locked until Achievement Unlocked) */}
-        <div
-          style={{ animationDelay: '400ms' }}
-          className="animate-stagger-in pt-2"
-        >
-          {achievementUnlocked ? (
+        {/* Hidden Chapter 04: completely invisible until all 3 chapters are completed */}
+        {achievementUnlocked && (
+          <div style={{ animationDelay: '400ms' }} className="animate-stagger-in pt-2">
             <button
               type="button"
               onClick={() => onOpenChapter('ch4')}
@@ -191,45 +173,20 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <DoodleFlower className="h-9 w-9 shrink-0 transition-transform group-hover:rotate-12" />
               </div>
             </button>
-          ) : (
-            <div
-              aria-label="Chapter 04 locked"
-              className="relative w-full rounded-[24px] border-2 border-dashed border-[#DCCDEB] bg-[#FFFDFB]/65 p-5 text-left opacity-85"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-hand text-xl font-bold text-[#A77B91]/80">04</span>
-                    <span className="rounded-full bg-[#DCCDEB]/45 px-2.5 py-0.5 text-[11px] font-semibold text-[#735465]">
-                      Secret Chapter
-                    </span>
-                  </div>
-                  <h2 className="font-serif-title mt-1 text-lg font-semibold text-[#735465]">
-                    One Last Thing
-                  </h2>
-                  <p className="mt-1 text-xs text-[#8C6A7B]">
-                    Finish Chapters 01, 02, and 03 to unlock this chapter.
-                  </p>
-                </div>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DCCDEB] bg-[#FFF5F5] text-[#A77B91]">
-                  <Lock className="h-4 w-4" />
-                </span>
-              </div>
-            </div>
-          )}
 
-          {chapterFourCompleted && (
-            <div className="mt-4 text-center">
-              <button
-                type="button"
-                onClick={onOpenEnding}
-                className="font-hand inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F8C8D8] bg-[#FFFDFB]/95 px-5 py-2 text-lg font-semibold text-[#A77B91] shadow-xs transition hover:bg-[#FFE4EC]"
-              >
-                <span>Revisit the Ending ✨</span>
-              </button>
-            </div>
-          )}
-        </div>
+            {chapterFourCompleted && (
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={onOpenEnding}
+                  className="font-hand inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F8C8D8] bg-[#FFFDFB]/95 px-5 py-2 text-lg font-semibold text-[#A77B91] shadow-xs transition hover:bg-[#FFE4EC]"
+                >
+                  <span>Revisit the Ending ✨</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )

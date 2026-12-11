@@ -12,7 +12,6 @@ import {
 
 interface ChapterTwoGalleryProps {
   onBack: () => void
-  onFinishChapter: () => void
 }
 
 function StickerBadge({ sticker }: { sticker: PhotoItem['sticker'] }) {
@@ -23,13 +22,9 @@ function StickerBadge({ sticker }: { sticker: PhotoItem['sticker'] }) {
   return <DoodleSparkle className="h-5 w-5" color="#D9829D" />
 }
 
-export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({
-  onBack,
-  onFinishChapter,
-}) => {
+export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({ onBack }) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [failedIds, setFailedIds] = useState<Record<number, boolean>>({})
-  const [viewedIds, setViewedIds] = useState<Record<number, boolean>>({})
   const touchStartXRef = useRef<number | null>(null)
 
   const handleImageError = useCallback((id: number) => {
@@ -37,28 +32,20 @@ export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({
   }, [])
 
   const openPhoto = (idx: number) => {
-    const item = GALLERY_PHOTOS[idx]
-    if (item) {
-      setViewedIds((prev) => ({ ...prev, [item.id]: true }))
-    }
     setActiveIndex(idx)
   }
 
   const goPrev = useCallback(() => {
     setActiveIndex((prev) => {
       if (prev === null) return null
-      const next = (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length
-      setViewedIds((v) => ({ ...v, [GALLERY_PHOTOS[next].id]: true }))
-      return next
+      return (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length
     })
   }, [])
 
   const goNext = useCallback(() => {
     setActiveIndex((prev) => {
       if (prev === null) return null
-      const next = (prev + 1) % GALLERY_PHOTOS.length
-      setViewedIds((v) => ({ ...v, [GALLERY_PHOTOS[next].id]: true }))
-      return next
+      return (prev + 1) % GALLERY_PHOTOS.length
     })
   }, [])
 
@@ -75,10 +62,9 @@ export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({
 
   const hasAnyError = Object.keys(failedIds).length > 0
   const activePhoto = activeIndex !== null ? GALLERY_PHOTOS[activeIndex] : null
-  const viewedCount = Object.keys(viewedIds).length
 
   return (
-    <section className="relative z-10 w-full max-w-[820px] px-4 pt-5 pb-32">
+    <section className="relative z-10 w-full max-w-[820px] px-4 pt-5 pb-16">
       <ChapterHeader
         chapterNumber="02"
         title="Little Moments"
@@ -185,22 +171,6 @@ export const ChapterTwoGallery: React.FC<ChapterTwoGalleryProps> = ({
           </p>
         </div>
       )}
-
-      {/* Finish Gallery Action */}
-      <div className="mx-auto mt-8 max-w-[420px] text-center">
-        {viewedCount > 0 && (
-          <p className="font-hand mb-2 text-lg text-[#A77B91]">
-            Opened {viewedCount} / {GALLERY_PHOTOS.length} Polaroids ♡
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={onFinishChapter}
-          className="min-h-[48px] w-full rounded-full border-2 border-[#A77B91] bg-[#FFE4EC] px-6 py-3 text-sm font-semibold text-[#4A3340] shadow-sm transition hover:bg-[#F8C8D8] active:scale-[0.98]"
-        >
-          Finish Gallery & Return to Menu ♡
-        </button>
-      </div>
 
       {/* Fullscreen Lightbox Image Viewer with Swipe */}
       {activePhoto && activeIndex !== null && (

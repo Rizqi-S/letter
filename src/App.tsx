@@ -73,7 +73,7 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
 
   const handleTapMusicBox = useCallback(() => {
     setMusicActivated(true)
-    spotify.startMusicFromTap(0)
+    spotify.startMusicFromTap(2)
   }, [spotify])
 
   const handleMusicBoxDone = useCallback(() => {
@@ -84,13 +84,16 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
     (chapter: AnyChapterId) => {
       if (chapter === 'ch4' && !achievementUnlocked) return
 
-      // Trigger track change synchronously inside the same user tap when navigating
       const shouldResume = spotify.isPlaying || (musicActivated && !spotify.needsManualTap)
+      // Track assignment per segment:
+      // ch1 (A Letter for You) -> 0 (Shape of My Heart)
+      // ch2 (Little Moments) -> 1 (Photograph)
+      // ch3 (Our Little Story) -> 2 (Beautiful In White)
+      // ch4 (One Last Thing) -> 3 (words i can never say to u)
       if (chapter === 'ch1') spotify.selectTrack(0, shouldResume)
-      else if (chapter === 'ch2' || chapter === 'ch3')
-        spotify.selectTrack(1, shouldResume)
-      else if (chapter === 'ch4')
-        spotify.selectTrack(2, shouldResume)
+      else if (chapter === 'ch2') spotify.selectTrack(1, shouldResume)
+      else if (chapter === 'ch3') spotify.selectTrack(2, shouldResume)
+      else if (chapter === 'ch4') spotify.selectTrack(3, shouldResume)
 
       setStage(chapter)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -111,11 +114,6 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
     },
     [achievementUnlocked, completedChapters],
   )
-
-  const handleBackToMenu = useCallback(() => {
-    setStage('main_menu')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
 
   const handleFinishChapterFour = useCallback(() => {
     setChapterFourCompleted(true)
@@ -183,32 +181,18 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
         )}
 
         {stage === 'ch1' && (
-          <ChapterOneLetter
-            onBack={handleBackToMenu}
-            onFinishChapter={() => handleFinishMainChapter('ch1')}
-          />
+          <ChapterOneLetter onBack={() => handleFinishMainChapter('ch1')} />
         )}
 
         {stage === 'ch2' && (
-          <ChapterTwoGallery
-            onBack={handleBackToMenu}
-            onFinishChapter={() => handleFinishMainChapter('ch2')}
-          />
+          <ChapterTwoGallery onBack={() => handleFinishMainChapter('ch2')} />
         )}
 
         {stage === 'ch3' && (
-          <ChapterThreeMap
-            onBack={handleBackToMenu}
-            onFinishChapter={() => handleFinishMainChapter('ch3')}
-          />
+          <ChapterThreeMap onBack={() => handleFinishMainChapter('ch3')} />
         )}
 
-        {stage === 'ch4' && (
-          <ChapterFourFinal
-            onBack={handleBackToMenu}
-            onFinishChapter={handleFinishChapterFour}
-          />
-        )}
+        {stage === 'ch4' && <ChapterFourFinal onBack={handleFinishChapterFour} />}
 
         {stage === 'ending' && (
           <FinalEnding
@@ -228,7 +212,7 @@ export function App({ initialTimeOffsetMs }: AppProps = {}) {
         />
       )}
 
-      {/* Persistent Spotify Mini Player kept mounted across stages */}
+      {/* Persistent Spotify player + middle-right floating vinyl play/pause */}
       <MusicPlayerBar
         player={spotify}
         visible={showPlayerBar}

@@ -2,6 +2,17 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 
+/**
+ * Advances through all 3 candle gag rounds + final settle timeout (5 phases x 3 rounds + 1 settle = 16 timers).
+ */
+function advanceCandleIntroAutoTransition() {
+  for (let i = 0; i < 16; i++) {
+    act(() => {
+      vi.advanceTimersToNextTimer()
+    })
+  }
+}
+
 describe('A Little World for Cyell - Full Journey Flow', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -12,14 +23,19 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
     vi.useRealTimers()
   })
 
-  it('shows live countdown on 10 December 2026 WIB and auto-transitions to gift box at 00:00 WIB', () => {
-    // 2026-12-10 23:59:59.000 WIB
-    const oneSecBefore = Date.parse('2026-12-10T16:59:59.000Z')
-    vi.setSystemTime(oneSecBefore)
+  it('auto-advances from candle intro to live countdown on 10 Dec 2026 WIB and triggers gift box at 00:00 WIB', () => {
+    // 2026-12-10 23:59:40.000 WIB -> after ~13.5s candle intro it lands at 23:59:53.490 WIB
+    const twentySecBefore = Date.parse('2026-12-10T16:59:40.000Z')
+    vi.setSystemTime(twentySecBefore)
 
     render(<App initialTimeOffsetMs={0} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    // Verify no Continue / Watch again / Open Surprise buttons exist on Candle Intro
+    expect(screen.queryByRole('button', { name: /continue/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /watch them fight again/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /open birthday surprise/i })).not.toBeInTheDocument()
+
+    advanceCandleIntroAutoTransition()
 
     expect(screen.getByText(/Counting down to 11 December 2026/i)).toBeInTheDocument()
     expect(screen.getByText('Hours')).toBeInTheDocument()
@@ -29,79 +45,100 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
 
     // Advance past 00:00:00 WIB
     act(() => {
-      vi.advanceTimersByTime(1200)
+      vi.advanceTimersByTime(7000)
     })
 
     expect(screen.getByLabelText(/Open birthday gift box/i)).toBeInTheDocument()
   })
 
-  it('skips countdown directly to gift box on 11 December 2026 WIB and completes all chapters through ending', () => {
-    // 2026-12-11 10:11:46 WIB
+  it('runs complete 11 Dec 2026 WIB journey with hidden Chapter 04, back-to-finish, and floating vinyl button', () => {
     vi.setSystemTime(Date.parse('2026-12-11T03:11:46.000Z'))
 
     render(<App initialTimeOffsetMs={0} />)
 
-    // Stage 1: Candle Intro
+    // Stage 1: Candle Intro auto-advances directly to Falling Gift Box on 11 Dec
     expect(screen.getByText(/somebody’s candles are fighting/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    advanceCandleIntroAutoTransition()
 
-    // Stage 2: Skips Countdown -> Falling Gift Box directly
+    // Stage 2: Gift Box (no bottom "Tap the box to unwrap" pill button)
+    expect(screen.queryByText(/Tap the box to unwrap/i)).not.toBeInTheDocument()
     const giftBtn = screen.getByLabelText(/Open birthday gift box/i)
     fireEvent.click(giftBtn)
     act(() => {
       vi.advanceTimersByTime(950)
     })
 
-    // Stage 3: Music Box -> Tap starts music & transitions to Main Menu
-    const musicBoxBtn = screen.getByRole('button', { name: /Play & Enter Cyell/i })
+    // Stage 3: Music Box (no bottom "Play & Enter Cyell's World" button)
+    expect(screen.queryByText(/Play & Enter Cyell/i)).not.toBeInTheDocument()
+    const musicBoxBtn = screen.getByRole('button', { name: /Wind and play the music box/i })
     fireEvent.click(musicBoxBtn)
     act(() => {
       vi.advanceTimersByTime(950)
     })
 
-    // Stage 4: Main Menu with Chapter 04 locked
+    // Stage 4: Main Menu -> no Scrapbook Progress, Chapter 04 completely invisible until 3 chapters done
     expect(screen.getByText('Choose a Chapter')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Chapter 04 locked/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Scrapbook Progress/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Play music/i })).toBeInTheDocument()
 
-    // Complete Chapter 01
+    // Chapter 01 -> Shape of My Heart; Back at top-left completes it
     fireEvent.click(screen.getByRole('button', { name: /01.*A Letter for You/i }))
+    expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
+      'title',
+      expect.stringContaining('Shape of My Heart'),
+    )
     fireEvent.click(screen.getByLabelText(/Open the pink birthday envelope/i))
     expect(screen.getByText('Happy birthday, Cyell.')).toBeInTheDocument()
-    expect(screen.getByText(/Sampai akhirnya, pada 28 November 2026/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Finish Reading & Return to Menu/i }))
+    expect(screen.queryByRole('button', { name: /Finish Reading/i })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/i }))
 
-    // Complete Chapter 02
+    // Still hidden until all 3 done
+    expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
+
+    // Chapter 02 -> Photograph; Back at top-left completes it
     fireEvent.click(screen.getByRole('button', { name: /02.*Little Moments/i }))
+    expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
+      'title',
+      expect.stringContaining('Photograph'),
+    )
     expect(screen.getByText('12 Polaroids')).toBeInTheDocument()
-    // Open lightbox and navigate to #02
     fireEvent.click(screen.getByRole('button', { name: /Open Polaroid #01/i }))
     expect(screen.getByText(/#01 · 1 \/ 12/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Next photo/i }))
     expect(screen.getByText(/#02 · 2 \/ 12/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Close photo viewer/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Finish Gallery & Return to Menu/i }))
+    expect(screen.queryByRole('button', { name: /Finish Gallery/i })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/i }))
 
-    // Complete Chapter 03
+    expect(screen.queryByText(/One Last Thing/i)).not.toBeInTheDocument()
+
+    // Chapter 03 -> Beautiful In White; Back at top-left completes all 3 -> Achievement Unlocked!
     fireEvent.click(screen.getByRole('button', { name: /03.*Our Little Story/i }))
+    expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
+      'title',
+      expect.stringContaining('Beautiful In White'),
+    )
     fireEvent.click(screen.getByRole('button', { name: /1\. December 2025/i }))
     expect(screen.getByText('First connected through Discord.')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Next →/i }))
-    expect(screen.getByText(/Cyell asked me to teach her how to play Fish It/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Back to Map/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Finish Story & Return to Menu/i }))
+    expect(screen.queryByRole('button', { name: /Finish Story/i })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/i }))
 
-    // Honest music status: should NOT falsely claim "Playing on Spotify" without Spotify playback_update
-    expect(screen.queryByText(/Playing on Spotify/i)).not.toBeInTheDocument()
-
-    // Achievement Unlocked appears!
+    // Achievement Unlocked modal appears & Chapter 04 becomes visible
     expect(screen.getByText('ACHIEVEMENT UNLOCKED')).toBeInTheDocument()
     expect(screen.getByText(/You’ve Found Everything!/i)).toBeInTheDocument()
 
-    // Open Chapter 04
+    // Open Chapter 04 -> words i can never say to u; Back at top-left finishes Chapter 04 into Final Ending
     fireEvent.click(screen.getByRole('button', { name: /Open Chapter 04/i }))
+    expect(screen.getByRole('button', { name: /Play music/i })).toHaveAttribute(
+      'title',
+      expect.stringContaining('words i can never say to u'),
+    )
     expect(screen.getByText(/Aku harap kamu selalu bahagia/i)).toBeInTheDocument()
     expect(screen.getByText('I love you.')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Finish Chapter/i }))
+    expect(screen.queryByRole('button', { name: /Finish Chapter/i })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/i }))
 
     // Final Ending + Replay
     expect(screen.getByText('Until the next little adventure...')).toBeInTheDocument()
@@ -110,11 +147,10 @@ describe('A Little World for Cyell - Full Journey Flow', () => {
   })
 
   it('shows late-birthday experience after 11 December 2026 WIB', () => {
-    // 2026-12-12 09:00 WIB
     vi.setSystemTime(Date.parse('2026-12-12T02:00:00.000Z'))
 
     render(<App initialTimeOffsetMs={0} />)
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    advanceCandleIntroAutoTransition()
 
     expect(screen.getByText(/Belated Birthday Note/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Open Your Delayed Gift/i }))

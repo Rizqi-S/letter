@@ -40,7 +40,6 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
       if (y >= 0) {
         y = 0
         if (Math.abs(vy) > 2.2) {
-          // Squash on impact proportional to downward velocity
           const squash = Math.min(0.24, Math.abs(vy) * 0.015)
           setScaleXY([1 + squash, 1 - squash])
           vy = -vy * restitution
@@ -51,7 +50,6 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
           settledFrames += 1
         }
       } else {
-        // Gentle vertical stretch during freefall
         const stretch = Math.min(0.08, Math.abs(vy) * 0.005)
         setScaleXY([1 - stretch * 0.5, 1 + stretch])
       }
@@ -87,9 +85,7 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
           A little package just arrived
         </h1>
         <p className="mt-1.5 text-xs text-[#735465] sm:text-sm">
-          {phase === 'opening'
-            ? 'Opening your surprise...'
-            : 'Tap the gift box to open it'}
+          {phase === 'opening' ? 'Opening your surprise...' : 'Tap the gift box to open it'}
         </p>
       </div>
 
@@ -145,7 +141,6 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
             >
               <DoodleRibbon className="-mb-2 h-9 w-16 drop-shadow-xs" />
               <div className="relative h-10 w-48 rounded-xl border-2 border-[#A77B91] bg-[#FFE4EC] shadow-md">
-                {/* Vertical ribbon band on lid */}
                 <div className="mx-auto h-full w-8 border-x-2 border-[#A77B91]/55 bg-[#F8C8D8]" />
               </div>
             </div>
@@ -160,9 +155,7 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
 
             {/* Gift Box Base */}
             <div className="relative z-10 -mt-1 h-32 w-44 rounded-b-2xl border-2 border-[#A77B91] bg-gradient-to-b from-[#FFF5F5] to-[#FFE4EC] shadow-xl transition-transform group-hover:scale-[1.02]">
-              {/* Vertical ribbon stripe */}
               <div className="mx-auto h-full w-8 border-x-2 border-[#A77B91]/55 bg-[#F8C8D8]" />
-              {/* Cute tag sticker */}
               <div className="font-hand absolute right-3 bottom-3 -rotate-6 rounded-lg border border-[#DCCDEB] bg-[#FFFDFB] px-2.5 py-0.5 text-sm font-semibold text-[#A77B91] shadow-xs">
                 For Cyell ♡
               </div>
@@ -170,16 +163,6 @@ export const GiftBoxStage: React.FC<GiftBoxStageProps> = ({ onOpened }) => {
           </div>
         </button>
       </div>
-
-      {phase === 'landed' && (
-        <button
-          type="button"
-          onClick={handleTapBox}
-          className="font-hand mt-2 min-h-[44px] rounded-full border border-[#F8C8D8] bg-[#FFFDFB]/90 px-5 py-2 text-lg font-semibold text-[#A77B91] shadow-xs transition hover:bg-[#FFE4EC]"
-        >
-          Tap the box to unwrap 🎀
-        </button>
-      )}
     </section>
   )
 }

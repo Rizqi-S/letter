@@ -11,7 +11,6 @@ import {
 
 interface ChapterThreeMapProps {
   onBack: () => void
-  onFinishChapter: () => void
 }
 
 function TinyHouse({ x, y, roofColor = '#F8C8D8' }: { x: number; y: number; roofColor?: string }) {
@@ -25,10 +24,7 @@ function TinyHouse({ x, y, roofColor = '#F8C8D8' }: { x: number; y: number; roof
   )
 }
 
-export const ChapterThreeMap: React.FC<ChapterThreeMapProps> = ({
-  onBack,
-  onFinishChapter,
-}) => {
+export const ChapterThreeMap: React.FC<ChapterThreeMapProps> = ({ onBack }) => {
   const [selectedMemory, setSelectedMemory] = useState<MemoryNode | null>(null)
   const [visitedIds, setVisitedIds] = useState<Record<number, boolean>>({})
 
@@ -38,7 +34,6 @@ export const ChapterThreeMap: React.FC<ChapterThreeMapProps> = ({
   }
 
   const visitedCount = Object.keys(visitedIds).length
-  const allVisited = visitedCount === MEMORY_CHRONOLOGY.length
 
   const goRelativeMemory = (delta: number) => {
     if (!selectedMemory) return
@@ -49,7 +44,7 @@ export const ChapterThreeMap: React.FC<ChapterThreeMapProps> = ({
   }
 
   return (
-    <section className="relative z-10 w-full max-w-[560px] px-4 pt-5 pb-32">
+    <section className="relative z-10 w-full max-w-[560px] px-4 pt-5 pb-16">
       <ChapterHeader
         chapterNumber="03"
         title="Our Little Story"
@@ -167,19 +162,6 @@ export const ChapterThreeMap: React.FC<ChapterThreeMapProps> = ({
             )
           })}
         </div>
-      </div>
-
-      {/* Bottom Finish Control */}
-      <div className="mx-auto mt-6 max-w-[440px] text-center">
-        <button
-          type="button"
-          onClick={onFinishChapter}
-          className="min-h-[48px] w-full rounded-full border-2 border-[#A77B91] bg-[#FFE4EC] px-6 py-3 text-sm font-semibold text-[#4A3340] shadow-sm transition hover:bg-[#F8C8D8] active:scale-[0.98]"
-        >
-          {allVisited
-            ? 'All 6 Memories Read · Return to Menu ♡'
-            : 'Finish Story & Return to Menu ♡'}
-        </button>
       </div>
 
       {/* Interactive Memory Card Modal */}

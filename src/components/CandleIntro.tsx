@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { DoodleHeart, DoodleSparkle } from './ScrapbookDecor'
+import { DoodleSparkle } from './ScrapbookDecor'
 
 type GagPhase = 'idle' | 'aim' | 'blow' | 'angry' | 'reignite' | 'settled'
 
@@ -38,17 +38,21 @@ interface CandleIntroProps {
 export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
   const [roundIndex, setRoundIndex] = useState(0)
   const [phase, setPhase] = useState<GagPhase>('idle')
-  const [cycleSeed, setCycleSeed] = useState(0)
 
   useEffect(() => {
-    if (phase === 'settled') return
+    if (phase === 'settled') {
+      const doneTimer = window.setTimeout(() => {
+        onComplete()
+      }, 650)
+      return () => window.clearTimeout(doneTimer)
+    }
 
     const durations: Record<Exclude<GagPhase, 'settled'>, number> = {
-      idle: 950,
-      aim: 500,
+      idle: 900,
+      aim: 480,
       blow: 650,
-      angry: 1550,
-      reignite: 850,
+      angry: 1450,
+      reignite: 800,
     }
 
     const timer = window.setTimeout(() => {
@@ -67,7 +71,7 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
     }, durations[phase])
 
     return () => window.clearTimeout(timer)
-  }, [phase, roundIndex, cycleSeed])
+  }, [phase, roundIndex, onComplete])
 
   const currentRound = GAG_ROUNDS[roundIndex]
   const leftLit = phase === 'idle' || phase === 'aim' || phase === 'reignite' || phase === 'settled'
@@ -76,15 +80,9 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
   const showAngry = phase === 'angry'
   const showRightTease = phase === 'angry'
 
-  const handleReplay = () => {
-    setRoundIndex(0)
-    setPhase('idle')
-    setCycleSeed((s) => s + 1)
-  }
-
   return (
-    <section className="relative z-10 flex min-h-[82dvh] w-full max-w-[460px] flex-col items-center justify-center px-4 py-8">
-      <div className="mb-5 text-center">
+    <section className="relative z-10 flex min-h-[85dvh] w-full max-w-[460px] flex-col items-center justify-center px-4 py-8">
+      <div className="mb-8 text-center">
         <span className="font-hand inline-block rounded-full border border-[#F8C8D8] bg-[#FFF5F5]/90 px-4 py-1 text-lg font-semibold text-[#A77B91] shadow-xs">
           A Little World for Cyell
         </span>
@@ -98,12 +96,8 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
         </p>
       </div>
 
-      {/* Candle Stage Card */}
-      <div className="scrapbook-shadow relative w-full rounded-[28px] border-2 border-[#F8C8D8]/80 bg-[#FFFDFB]/90 px-5 pt-12 pb-8 backdrop-blur-xs">
-        {/* Corner decorative doodles */}
-        <DoodleSparkle className="animate-sparkle absolute top-4 left-5 h-5 w-5" />
-        <DoodleHeart className="animate-float-slow absolute top-4 right-5 h-5 w-5" />
-
+      {/* Candles directly on shelf without scrapbook/border box */}
+      <div className="relative w-full px-3 pt-4 pb-4">
         {/* Speech Bubbles Area */}
         <div className="relative mx-auto flex h-12 max-w-[300px] items-center justify-between px-2">
           <div className="flex w-1/2 justify-center">
@@ -164,14 +158,14 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
             </div>
           )}
 
-          {/* LEFT CANDLE */}
+          {/* LEFT CANDLE (only this candle leans left when blown) */}
           <div
             className="relative flex flex-col items-center transition-transform duration-300 ease-out"
             style={{
               transformOrigin: 'center bottom',
               transform:
                 phase === 'blow'
-                  ? 'translateX(-6px) rotate(-8deg) scale(1.07, 0.91)'
+                  ? 'translateX(-6px) rotate(-9deg) scale(1.07, 0.91)'
                   : phase === 'angry'
                     ? 'translateY(-3px) scale(0.95, 1.06)'
                     : phase === 'reignite'
@@ -220,9 +214,7 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
 
             {/* Candle Body */}
             <svg viewBox="0 0 88 122" className="h-28 w-20 sm:h-32 sm:w-24" aria-label="Left cute candle">
-              {/* Wick */}
               <path d="M44 2V13" stroke="#5D4150" strokeWidth="3.2" strokeLinecap="round" />
-              {/* Wax body */}
               <rect
                 x="14"
                 y="12"
@@ -233,19 +225,15 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
                 stroke="#A77B91"
                 strokeWidth="2.5"
               />
-              {/* Melted wax drip */}
               <path
                 d="M16 26C16 17 22 12 31 12H57C66 12 72 17 72 26V31C67 31 65 39 60 39C55 39 54 29 48 29C42 29 41 42 35 42C29 42 29 31 23 31C19 31 16 29 16 26Z"
                 fill="#FFF5F5"
               />
-              {/* Blush */}
               <ellipse cx="27" cy="68" rx="6" ry="3.6" fill="#F8C8D8" />
               <ellipse cx="61" cy="68" rx="6" ry="3.6" fill="#F8C8D8" />
 
-              {/* Facial Expressions */}
               {phase === 'angry' ? (
                 <>
-                  {/* Anger mark */}
                   <path
                     d="M64 36L67 41L72 38M67 41L64 46"
                     stroke="#D96B8A"
@@ -288,7 +276,6 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
                 </>
               ) : (
                 <>
-                  {/* Cute happy face */}
                   <circle cx="34" cy="57" r="3.4" fill="#4A3340" />
                   <circle cx="54" cy="57" r="3.4" fill="#4A3340" />
                   <circle cx="35.2" cy="55.6" r="1.1" fill="#FFFDFB" />
@@ -305,16 +292,16 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
             </svg>
           </div>
 
-          {/* RIGHT CANDLE */}
+          {/* RIGHT CANDLE (stays upright when blowing, no left tilt) */}
           <div
             className="relative flex flex-col items-center transition-transform duration-300 ease-out"
             style={{
               transformOrigin: 'center bottom',
               transform:
                 phase === 'aim'
-                  ? 'translateX(-4px) rotate(-6deg) scale(0.94, 1.06)'
+                  ? 'scale(0.96, 1.05)'
                   : phase === 'blow'
-                    ? 'translateX(-12px) rotate(-11deg) scale(1.1, 0.92)'
+                    ? 'scale(1.06, 0.94)'
                     : phase === 'angry'
                       ? 'translateY(-4px) scale(1.03, 0.97)'
                       : 'scale(1)',
@@ -357,7 +344,6 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
 
               {phase === 'aim' || phase === 'blow' ? (
                 <>
-                  {/* Puffed cheeks blowing */}
                   <circle cx="33" cy="56" r="3.1" fill="#4A3340" />
                   <circle cx="53" cy="56" r="3.1" fill="#4A3340" />
                   <circle cx="24" cy="66" r="6" fill="#F5DCCB" stroke="#A77B91" strokeWidth="1.5" />
@@ -365,7 +351,6 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
                 </>
               ) : phase === 'angry' ? (
                 <>
-                  {/* Mischievous expressions */}
                   {currentRound.rightMood === 'smug' && (
                     <>
                       <path d="M29 56C32 53 36 53 39 56" stroke="#4A3340" strokeWidth="2.4" strokeLinecap="round" fill="none" />
@@ -416,47 +401,6 @@ export const CandleIntro: React.FC<CandleIntroProps> = ({ onComplete }) => {
             <div className="h-3 w-4 rounded-b-lg border-x-2 border-b-2 border-[#d9b6a3] bg-[#edd0be]" />
           </div>
         </div>
-
-        {/* Progress dots for the 3 gag rounds */}
-        <div className="mt-5 flex items-center justify-center gap-2" aria-label="Candle gag progress">
-          {GAG_ROUNDS.map((_, i) => (
-            <span
-              key={i}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                phase === 'settled' || i < roundIndex
-                  ? 'w-5 bg-[#A77B91]'
-                  : i === roundIndex
-                    ? 'w-5 bg-[#F8C8D8]'
-                    : 'w-2 bg-[#FFE4EC]'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="mt-6 flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={onComplete}
-          className={`min-h-[48px] rounded-full px-7 py-3 text-sm font-semibold shadow-md transition active:scale-[0.97] ${
-            phase === 'settled'
-              ? 'animate-bounce border-2 border-[#A77B91] bg-[#F8C8D8] text-[#4A3340]'
-              : 'border border-[#F8C8D8] bg-[#FFFDFB]/95 text-[#5D4150] hover:bg-[#FFE4EC]'
-          }`}
-        >
-          {phase === 'settled' ? 'Open Birthday Surprise ✨' : 'Continue →'}
-        </button>
-
-        {phase === 'settled' && (
-          <button
-            type="button"
-            onClick={handleReplay}
-            className="font-hand min-h-[40px] px-3 text-lg text-[#A77B91] underline decoration-dotted underline-offset-4 hover:text-[#4A3340]"
-          >
-            Watch them fight again
-          </button>
-        )}
       </div>
     </section>
   )
